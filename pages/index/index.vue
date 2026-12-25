@@ -1,15 +1,6 @@
 <template>
   <view class="root">
-  <view class="notice-stack" :style="themeStyle">
-    <view v-for="item in notices" :key="item.id" class="notice-item" @tap="removeNotice(item.id)">
-      <view class="notice-icon">{{item.icon}}</view>
-      <view class="notice-main">
-        <view class="notice-title">{{item.title}}</view>
-        <view v-if="item.desc" class="notice-desc">{{item.desc}}</view>
-      </view>
-      <view class="notice-close">×</view>
-    </view>
-  </view>
+  <notice-stack ref="notices" :themeStyle="themeStyle" />
 
   <view class="page" :style="themeStyle">
     <view v-if="reminderNotice" class="reminder-banner" @tap="dismissReminder">
@@ -55,7 +46,7 @@
           <view class="task-icon">{{item.icon}}</view>
           <view class="task-main">
             <view class="task-name">{{item.name}}</view>
-            <view class="task-sub">完成可得 <text class="star-word">⭐ {{item.stars}}</text></view>
+            <view class="task-sub">完成可得 <text class="star-word"><text class="star-glyph">⭐</text> {{item.stars}}</text></view>
           </view>
           <view :id="'check-' + item.id" :class="['check-btn', item.doneToday ? 'checked' : '']" :data-id="item.id" @tap="onCheck">
             {{item.doneToday ? '✓ 已完成' : '打卡'}}
@@ -103,7 +94,7 @@
           <view class="makeup-icon">{{item.icon}}</view>
           <view class="makeup-main">
             <view class="makeup-name">{{item.name}}</view>
-            <view class="makeup-sub">补卡可得 ⭐ {{item.stars}}</view>
+            <view class="makeup-sub">补卡可得 <text class="star-glyph">⭐</text> {{item.stars}}</view>
           </view>
           <view :class="['makeup-btn', item.doneOnDate ? 'disabled' : '']" :data-id="item.id" @tap="onMakeup">{{item.doneOnDate ? '已打卡' : '补卡'}}</view>
         </view>
@@ -139,9 +130,11 @@
 import store from '@/utils/store'
 import theme from '@/utils/theme'
 import reminder from '@/utils/reminder'
+import sound from '@/utils/firework-sound'
 import themeMixin from '@/utils/theme-mixin'
 import ParentGate from '@/components/parent-gate/parent-gate.vue'
 import Fireworks from '@/components/fireworks/fireworks.vue'
+import NoticeStack from '@/components/notice-stack/notice-stack.vue'
 
 function buildMakeupDates() {
   const yKey = store.recentDates(1, false)[0]
@@ -155,7 +148,7 @@ function buildMakeupDates() {
 }
 
 export default {
-  components: { ParentGate, Fireworks },
+  components: { ParentGate, Fireworks, NoticeStack },
   mixins: [themeMixin],
   data() {
     return {
@@ -166,7 +159,6 @@ export default {
       panelCatching: false,
       flyingStars: [],
       burst: null,
-      notices: [],
       tasks: [],
       doneCount: 0,
       percent: 0,
@@ -180,14 +172,22 @@ export default {
       noticeDismissed: false
     }
   },
+  onLoad() {
+    uni.$on('reminderTriggered', this.onReminderTriggered)
+  },
   onShow() {
     this.refresh()
   },
   onUnload() {
+    uni.$off('reminderTriggered', this.onReminderTriggered)
     if (this.$refs.fireworks) this.$refs.fireworks.stop()
     if (this._starAnimTimer) clearInterval(this._starAnimTimer)
   },
   methods: {
+    onReminderTriggered() {
+      this.noticeDismissed = false
+      this.reminderNotice = reminder.getHomeNotice()
+    },
     refresh(options) {
       this.themeStyle = theme.getThemeStyle()
       theme.applySystemTheme()
@@ -209,6 +209,17 @@ export default {
       this.doneCount = doneCount
       this.percent = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0
       this.reminderNotice = this.noticeDismissed ? '' : reminder.getHomeNotice()
+      if (!this._badgeNoticeChecked) {
+        this._badgeNoticeChecked = true
+        const notice = store.consumeBadgeRewardNotice()
+        if (notice && notice.stars > 0) {
+          this.$refs.notices.push({
+            icon: '🎉',
+            title: '历史成就奖励已发放',
+            desc: '已解锁的 ' + notice.count + ' 枚成就共补发 +' + notice.stars + ' ⭐'
+          })
+        }
+      }
     },
     noop() {},
     dismissReminder() {
@@ -259,6 +270,7 @@ export default {
         this.triggerPanelCatch()
         this.animateStarsTo(this.stars)
         this.triggerNumberBump()
+        sound.playStarFly()
         done()
         return
       }
@@ -335,33 +347,24 @@ export default {
           self.triggerPanelCatch()
           self.animateStarsTo(self.stars)
           self.triggerNumberBump()
+          sound.playStarFly()
           done()
         }
       }, 30)
-    },
-    pushNotice(notice) {
-      const id = 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)
-      const list = this.notices.concat([Object.assign({ id: id }, notice)])
-      this.notices = list.slice(-3)
-      const self = this
-      setTimeout(function () {
-        self.removeNotice(id)
-      }, 3200)
-    },
-    removeNotice(id) {
-      this.notices = this.notices.filter(function (n) {
-        return n.id !== id
-      })
     },
     pushNotifications(res) {
       const badges = res.newBadges || []
       const badgeStars = res.badgeStars || 0
       if (res.fullBonus) {
-        this.pushNotice({ icon: '🏆', title: '今日全勤达成！', desc: '所有作业都完成啦，明天继续加油～' })
+        this.$refs.notices.push({
+          icon: '🏆',
+          title: res.fullBonusMakeup ? '补卡全勤达成！' : '今日全勤达成！',
+          desc: res.fullBonusMakeup ? '这一天所有作业都补齐啦，太棒了～' : '所有作业都完成啦，明天继续加油～'
+        })
       }
       if (badges.length === 1) {
         const b = badges[0]
-        this.pushNotice({
+        this.$refs.notices.push({
           icon: b.icon,
           title: '🎊 解锁成就：' + b.name,
           desc: b.desc + '　奖励 +' + (b.reward || badgeStars) + ' ⭐'
@@ -370,7 +373,7 @@ export default {
         const names = badges.slice(0, 3).map(function (b) {
           return b.name
         }).join('、')
-        this.pushNotice({
+        this.$refs.notices.push({
           icon: '🎉',
           title: '🎊 解锁 ' + badges.length + ' 枚新成就',
           desc: names + (badges.length > 3 ? ' 等' : '') + '　奖励 +' + badgeStars + ' ⭐'
@@ -438,6 +441,7 @@ export default {
         cancelText: '还没完成',
         emoji: target.icon
       }, () => {
+        sound.unlock()
         const res = store.checkIn(id)
         if (res.ok) {
           this.refresh({ deferStars: true })
@@ -491,13 +495,20 @@ export default {
         cancelText: '取消',
         emoji: target.icon
       }, () => {
+        sound.unlock()
         const res = store.makeupCheckIn(id, this.selectedDate)
         this.makeupTasks = store.getMakeupTasks(this.selectedDate)
         this.refresh()
         if (res.ok) {
           uni.showToast({ title: '🗓️ 补卡成功，+' + res.stars + ' ⭐', icon: 'none' })
-          if (res.newBadges && res.newBadges.length) {
-            this.pushNotifications({ fullBonus: false, stars: res.stars, newBadges: res.newBadges, badgeStars: res.badgeStars })
+          if (res.fullBonus || (res.newBadges && res.newBadges.length)) {
+            this.pushNotifications({
+              fullBonus: res.fullBonus,
+              fullBonusMakeup: !!res.fullBonus,
+              stars: res.stars,
+              newBadges: res.newBadges || [],
+              badgeStars: res.badgeStars
+            })
           }
         } else {
           uni.showToast({ title: res.msg, icon: 'none' })
@@ -533,38 +544,46 @@ export default {
 .star-panel {
   display: flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.24);
+  border: 1rpx solid rgba(255, 255, 255, 0.3);
   border-radius: 24rpx;
   padding: 24rpx;
   margin-top: 28rpx;
+  box-shadow: 0 6rpx 18rpx rgba(120, 60, 0, 0.08);
 }
 
 .star-badge {
-  font-size: 64rpx;
   width: 96rpx;
+  height: 96rpx;
+  line-height: 96rpx;
+  font-size: 64rpx;
   text-align: center;
+  filter: drop-shadow(0 3rpx 6rpx rgba(110, 55, 0, 0.35));
 }
 
 .star-text {
   flex: 1;
-  margin-left: 8rpx;
+  margin-left: 16rpx;
 }
 
 .star-num {
   font-size: 56rpx;
   font-weight: 800;
   line-height: 1;
+  text-shadow: 0 1rpx 2rpx rgba(120, 60, 0, 0.16);
 }
 
 .star-label {
   font-size: 24rpx;
-  opacity: 0.9;
+  opacity: 0.92;
   margin-top: 8rpx;
+  text-shadow: 0 1rpx 2rpx rgba(120, 60, 0, 0.14);
 }
 
 .star-link {
   font-size: 24rpx;
-  opacity: 0.9;
+  opacity: 0.92;
+  text-shadow: 0 1rpx 2rpx rgba(120, 60, 0, 0.14);
 }
 
 .progress-block {
@@ -817,7 +836,7 @@ export default {
 
 @keyframes panelCatch {
   0% { transform: scale(1); }
-  45% { transform: scale(1.05); box-shadow: 0 0 0 8rpx rgba(255, 255, 255, 0.32); }
+  45% { transform: scale(1.05); box-shadow: 0 0 0 8rpx var(--glow); }
   100% { transform: scale(1); }
 }
 
@@ -882,60 +901,4 @@ export default {
   100% { transform: scale(2.6); opacity: 0; }
 }
 
-.notice-stack {
-  position: fixed;
-  left: 24rpx;
-  right: 24rpx;
-  top: 20rpx;
-  z-index: 200;
-  pointer-events: none;
-}
-
-.notice-item {
-  display: flex;
-  align-items: center;
-  background: #fff;
-  border-radius: 20rpx;
-  padding: 20rpx 24rpx;
-  margin-bottom: 16rpx;
-  box-shadow: 0 10rpx 30rpx rgba(120, 80, 30, 0.16);
-  border-left: 8rpx solid var(--primary);
-  pointer-events: auto;
-  animation: noticeIn 0.28s ease-out;
-}
-
-.notice-icon {
-  font-size: 48rpx;
-  line-height: 1;
-  margin-right: 18rpx;
-}
-
-.notice-main {
-  flex: 1;
-}
-
-.notice-title {
-  font-size: 28rpx;
-  font-weight: 700;
-  color: #2f3542;
-}
-
-.notice-desc {
-  font-size: 22rpx;
-  color: #747d8c;
-  margin-top: 6rpx;
-  line-height: 1.4;
-}
-
-.notice-close {
-  font-size: 32rpx;
-  color: #c8ccd2;
-  margin-left: 16rpx;
-  padding: 0 8rpx;
-}
-
-@keyframes noticeIn {
-  0% { opacity: 0; transform: translateY(-30rpx); }
-  100% { opacity: 1; transform: translateY(0); }
-}
 </style>

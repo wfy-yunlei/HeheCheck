@@ -14,14 +14,14 @@
           <view class="task-icon">{{item.icon}}</view>
           <view class="task-main">
             <view class="task-name">{{item.name}}</view>
-            <view class="task-sub">完成可得 ⭐ {{item.stars}} · 连续 {{item.streak}} 天</view>
+            <view class="task-sub">完成可得 <text class="star-glyph">⭐</text> {{item.stars}} · 连续 {{item.streak}} 天</view>
           </view>
           <view :class="['done-badge', item.doneToday ? '' : 'pending']">
             {{item.doneToday ? '今日已打卡' : '待打卡'}}
           </view>
         </view>
         <view class="task-bottom">
-          <view class="task-stat">累计获得 ⭐ {{item.totalEarned}}</view>
+          <view class="task-stat">累计获得 <text class="star-glyph">⭐</text> {{item.totalEarned}}</view>
           <view class="item-actions">
             <view class="mini-btn" :data-id="item.id" @tap="onEdit">编辑</view>
             <view class="mini-btn danger" :data-id="item.id" @tap="onDelete">删除</view>

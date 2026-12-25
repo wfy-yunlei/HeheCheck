@@ -26,6 +26,10 @@
           <view class="stat-num">{{stat.redeemCount}}</view>
           <view class="stat-label">兑换次数</view>
         </view>
+        <view class="stat-item">
+          <view class="stat-num">{{fullDays}}</view>
+          <view class="stat-label">全勤天数</view>
+        </view>
       </view>
 
       <view class="section">
@@ -49,6 +53,40 @@
 
       <view class="section">
         <view class="section-head">
+          <view class="section-title">🏆 成就与宝箱</view>
+          <view class="section-action" @tap="openBadgeList">全部成就 ›</view>
+        </view>
+        <view class="card achievement-card">
+          <view class="achievement-summary">
+            <view class="achievement-progress">已解锁 <text class="summary-num">{{unlockedBadgeCount}}</text> / {{badges.length}} 枚成就</view>
+            <view v-if="openableChests" class="chest-ready-tip">🎁 {{openableChests}} 个宝箱可开启</view>
+          </view>
+          <scroll-view class="chest-strip" scroll-x>
+            <view :class="['chest-chip', item.canOpen ? 'ready' : '', item.opened ? 'opened' : '', !item.unlocked ? 'locked' : '']" v-for="item in chestInfo.list" :key="item.id" :data-id="item.id" @tap="onOpenChest">
+              <view class="chest-chip-icon-wrap">
+                <view class="chest-chip-icon">{{item.icon}}</view>
+                <view v-if="!item.unlocked" class="chest-lock-badge">🔒</view>
+                <view v-else-if="item.opened" class="chest-done-badge">✓</view>
+              </view>
+              <view class="chest-chip-title">{{item.name}}</view>
+              <view class="chest-chip-sub">{{item.opened ? '已领取' : (item.canOpen ? '+' + item.stars + '⭐ 开启' : item.required + '枚成就')}}</view>
+            </view>
+          </scroll-view>
+          <view class="badge-strip-head">
+            <view class="badge-strip-label">展示成就</view>
+            <view class="badge-strip-action" @tap="openShowcase">选择展示 ›</view>
+          </view>
+          <view class="badge-strip">
+            <view :class="['badge-chip', item.unlocked ? 'unlocked' : 'locked']" v-for="item in showcaseBadges" :key="item.id" @tap="openBadgeList">
+              <view :class="['badge-chip-icon', item.unlocked ? ('effect-' + badgeEffect(item.icon)) : '']">{{item.icon}}</view>
+              <view class="badge-chip-name">{{item.name}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
           <view class="section-title">📊 每日星星</view>
           <view class="section-action">最近 7 天</view>
         </view>
@@ -65,27 +103,12 @@
 
       <view class="section">
         <view class="section-head">
-          <view class="section-title">🏆 我的成就</view>
-          <view class="section-action" @tap="openBadgeList">更多 ›</view>
-        </view>
-        <view class="badge-grid card">
-          <view :class="['badge-item', item.unlocked ? '' : 'locked']" v-for="item in badges.slice(0, 6)" :key="item.id">
-            <view class="badge-icon">{{item.icon}}</view>
-            <view class="badge-name">{{item.name}}</view>
-            <view class="badge-desc">{{item.desc}}</view>
-            <view class="badge-reward">⭐ {{item.reward}}</view>
-          </view>
-        </view>
-      </view>
-
-      <view class="section">
-        <view class="section-head">
           <view class="section-title">⭐ 星星明细</view>
           <view class="section-action">最近 60 条</view>
         </view>
         <view class="record-list card">
           <view class="record-item" v-for="item in records" :key="item.id">
-            <view class="record-icon">{{item.type === 'checkin' ? (item.makeup ? '🗓️' : '⭐') : (item.type === 'bonus' ? '🏆' : '🎁')}}</view>
+            <view :class="['record-icon', item.type === 'checkin' && !item.makeup ? 'star-glyph' : '']">{{item.type === 'checkin' ? (item.makeup ? '🗓️' : '⭐') : (item.type === 'bonus' ? '🏆' : '🎁')}}</view>
             <view class="record-main">
               <view class="record-title">{{item.title}}</view>
               <view class="record-time">{{item.timeStr}}</view>
@@ -93,7 +116,7 @@
             <view :class="['record-stars', item.type === 'redeem' ? 'minus' : '']">
               {{item.type === 'redeem' ? '-' : '+'}}{{item.stars}}
             </view>
-            <view v-if="canUndo(item)" class="undo-btn" :data-id="item.id" @tap="onUndo">撤销</view>
+            <view v-if="canUndo(item)" class="undo-btn" :data-id="item.id" :data-type="item.type" @tap="onUndo">撤销</view>
           </view>
           <view v-if="records.length === 0" class="empty">还没有记录，去首页打卡吧～</view>
         </view>
@@ -150,7 +173,7 @@
             <view class="badge-category-title">{{cat}}</view>
             <view class="badge-grid card">
               <view :class="['badge-item', item.unlocked ? '' : 'locked']" v-for="item in badgesByCategory(cat)" :key="item.id">
-                <view class="badge-icon">{{item.icon}}</view>
+                <view :class="['badge-icon', item.unlocked ? ('effect-' + badgeEffect(item.icon)) : '']">{{item.icon}}</view>
                 <view class="badge-name">{{item.name}}</view>
                 <view class="badge-desc">{{item.desc}}</view>
                 <view v-if="item.unlocked" class="badge-status">已解锁 · ⭐ {{item.reward}}</view>
@@ -266,6 +289,26 @@
       </view>
     </view>
 
+    <view v-if="showShowcase" class="mask" :style="themeStyle" @tap="closeShowcase">
+      <view class="modal" @tap.stop="noop">
+        <view class="modal-title">选择展示的成就（最多 6 个）</view>
+        <scroll-view class="modal-body" scroll-y>
+          <view class="showcase-grid card">
+            <view :class="['showcase-item', 'unlocked', isShowcaseSelected(item.id) ? 'active' : '']" v-for="item in unlockedBadgeOptions" :key="item.id" :data-id="item.id" @tap="toggleShowcase">
+              <view :class="['showcase-icon', 'effect-' + badgeEffect(item.icon)]">{{item.icon}}</view>
+              <view class="showcase-name">{{item.name}}</view>
+              <view class="showcase-mark">{{isShowcaseSelected(item.id) ? '✓' : ''}}</view>
+            </view>
+          </view>
+        </scroll-view>
+        <view class="modal-actions">
+          <view class="btn btn-ghost" @tap="resetShowcase">恢复默认</view>
+          <view class="btn btn-primary" @tap="saveShowcase">保存</view>
+        </view>
+      </view>
+    </view>
+
+    <chest-effect ref="chestEffect" />
     <parent-gate ref="gate" :visible="gateVisible" :themeStyle="themeStyle" @update:visible="onGateVisible" @changed="refresh" />
   </view>
 </template>
@@ -275,6 +318,22 @@ import store from '@/utils/store'
 import theme from '@/utils/theme'
 import themeMixin from '@/utils/theme-mixin'
 import ParentGate from '@/components/parent-gate/parent-gate.vue'
+import ChestEffect from '@/components/chest-effect/chest-effect.vue'
+import sound from '@/utils/firework-sound'
+
+// 按图标语义匹配个性化动效
+const BADGE_EFFECTS = {
+  '🚀': 'launch', '🌠': 'launch',
+  '🎉': 'burst', '🎊': 'burst', '🎆': 'burst', '🎇': 'burst',
+  '👑': 'spin', '💎': 'spin', '🏅': 'spin', '🥇': 'spin', '🎖️': 'spin',
+  '🏆': 'spin', '🌌': 'spin', '🪐': 'spin', '🌍': 'spin', '🧭': 'spin',
+  '🌱': 'sway', '🌿': 'sway', '🍀': 'sway', '🎈': 'sway', '🎀': 'sway',
+  '🧸': 'sway', '🚩': 'sway',
+  '🎯': 'pulse', '🌈': 'pulse', '🏰': 'pulse',
+  '✨': 'sparkle', '⭐': 'sparkle', '🌟': 'sparkle', '💫': 'sparkle',
+  '🎁': 'bounce', '🧰': 'bounce', '🍬': 'bounce', '🛍️': 'bounce',
+  '🛒': 'bounce', '💰': 'bounce', '📌': 'bounce'
+}
 
 function pad2(n) {
   return n < 10 ? '0' + n : '' + n
@@ -293,7 +352,7 @@ function todayKey() {
 }
 
 export default {
-  components: { ParentGate },
+  components: { ParentGate, ChestEffect },
   mixins: [themeMixin],
   data() {
     return {
@@ -303,13 +362,21 @@ export default {
       stars: 0,
       stat: { totalEarned: 0, redeemCount: 0 },
       checkinDays: 0,
+      fullDays: 0,
       streak: 0,
       records: [],
       profile: { name: '', avatar: '', avatarImage: '', signature: '' },
       badges: [],
+      chestInfo: { unlockedBadges: 0, list: [] },
       badgeCategories: store.getBadgeCategories(),
       unlockedBadgeCount: 0,
+      openableChests: 0,
       showBadgeList: false,
+      showShowcase: false,
+      showcaseIds: [],
+      showcaseDraft: [],
+      showcaseBadges: [],
+      unlockedBadgeOptions: [],
       primaryColor: theme.getTheme().primary,
       showReminderForm: false,
       reminderForm: { enabled: true },
@@ -329,6 +396,10 @@ export default {
   onShow() {
     this.refresh()
   },
+  onUnload() {
+    if (this.$refs.chestEffect) this.$refs.chestEffect.stop()
+    sound.stop()
+  },
   methods: {
     refresh() {
       this.themeStyle = theme.getThemeStyle()
@@ -338,15 +409,38 @@ export default {
       this.stars = store.getStars()
       this.stat = stat
       this.checkinDays = stat.dates.length
+      this.fullDays = store.getFullDays()
       this.streak = store.calcStreak()
       this.records = store.getRecords().slice(0, 60)
       this.profile = store.getProfile()
       this.badges = store.calcBadges()
+      this.chestInfo = store.getChests()
+      this.openableChests = this.chestInfo.list.filter(function (c) {
+        return c.canOpen
+      }).length
       let unlocked = 0
       this.badges.forEach(function (b) {
         if (b.unlocked) unlocked++
       })
       this.unlockedBadgeCount = unlocked
+      this.showcaseIds = store.getBadgeShowcase()
+      this.unlockedBadgeOptions = this.badges.filter(function (b) {
+        return b.unlocked
+      })
+      const byId = {}
+      this.badges.forEach(function (b) {
+        byId[b.id] = b
+      })
+      const self = this
+      const chosen = this.showcaseIds.map(function (id) {
+        return byId[id]
+      }).filter(function (b) {
+        return !!b
+      })
+      this.showcaseBadges = chosen.length ? chosen : (function () {
+        const unlockedList = self.badges.filter(function (b) { return b.unlocked })
+        return (unlockedList.length ? unlockedList : self.badges).slice(0, 6)
+      })()
       this.primaryColor = theme.getTheme().primary
       const rem = store.getReminder()
       this.reminderSummary = rem.enabled ? '已开启' : '已关闭'
@@ -467,15 +561,23 @@ export default {
     },
     onUndo(e) {
       const id = e.currentTarget.dataset.id
-      this.openConfirm({
-        title: '撤销记录',
-        content: '撤销后将回退本次星星变动，确定吗？',
-        confirmText: '撤销'
-      }, () => {
-        const res = store.undoRecord(id)
-        uni.showToast({ title: res.ok ? '已撤销' : res.msg, icon: 'none' })
-        this.refresh()
-      })
+      const type = e.currentTarget.dataset.type
+      const doUndo = () => {
+        this.openConfirm({
+          title: '撤销记录',
+          content: '撤销后将回退本次星星变动，确定吗？',
+          confirmText: '撤销'
+        }, () => {
+          const res = store.undoRecord(id)
+          uni.showToast({ title: res.ok ? '已撤销' : res.msg, icon: 'none' })
+          this.refresh()
+        })
+      }
+      if (type === 'redeem') {
+        this.$refs.gate.request(doUndo)
+      } else {
+        doUndo()
+      }
     },
     onGateVisible(visible) {
       this.gateVisible = visible
@@ -483,8 +585,59 @@ export default {
     openBadgeList() {
       this.showBadgeList = true
     },
+    onOpenChest(e) {
+      const id = e.currentTarget.dataset.id
+      const res = store.openChest(id)
+      if (!res.ok) {
+        uni.showToast({ title: res.msg, icon: 'none' })
+        return
+      }
+      sound.unlock()
+      sound.playChestOpen()
+      this.$refs.chestEffect.play()
+      uni.showToast({ title: '🎉 开启' + res.name + ' +' + res.stars + ' ⭐', icon: 'none', duration: 2200 })
+      this.refresh()
+    },
     closeBadgeList() {
       this.showBadgeList = false
+    },
+    openShowcase() {
+      this.showcaseDraft = this.showcaseIds.slice()
+      this.showShowcase = true
+    },
+    closeShowcase() {
+      this.showShowcase = false
+    },
+    isShowcaseSelected(id) {
+      return this.showcaseDraft.indexOf(id) >= 0
+    },
+    toggleShowcase(e) {
+      const id = e.currentTarget.dataset.id
+      const idx = this.showcaseDraft.indexOf(id)
+      if (idx >= 0) {
+        this.showcaseDraft.splice(idx, 1)
+      } else {
+        if (this.showcaseDraft.length >= 6) {
+          uni.showToast({ title: '最多选择 6 个成就', icon: 'none' })
+          return
+        }
+        this.showcaseDraft.push(id)
+      }
+    },
+    saveShowcase() {
+      store.saveBadgeShowcase(this.showcaseDraft)
+      this.showShowcase = false
+      this.refresh()
+      uni.showToast({ title: '展示成就已更新', icon: 'success' })
+    },
+    resetShowcase() {
+      store.saveBadgeShowcase([])
+      this.showShowcase = false
+      this.refresh()
+      uni.showToast({ title: '已恢复默认展示', icon: 'none' })
+    },
+    badgeEffect(icon) {
+      return BADGE_EFFECTS[icon] || 'float'
     },
     badgesByCategory(cat) {
       return this.badges.filter(function (b) {
@@ -733,7 +886,7 @@ export default {
 }
 
 .stat-item {
-  width: 25%;
+  width: 20%;
   text-align: center;
   border-right: 1rpx solid #f2f3f5;
   box-sizing: border-box;
@@ -948,6 +1101,341 @@ export default {
   font-weight: 700;
   color: var(--primary-dark);
   margin: 0 4rpx 12rpx;
+}
+
+.achievement-card {
+  padding: 20rpx 0 12rpx;
+  overflow: hidden;
+}
+
+.achievement-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24rpx 16rpx;
+}
+
+.achievement-progress {
+  font-size: 24rpx;
+  color: #747d8c;
+}
+
+.summary-num {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: var(--primary-dark);
+}
+
+.chest-ready-tip {
+  font-size: 21rpx;
+  color: #fff;
+  background: linear-gradient(135deg, #ffd43b, #f59f00);
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+}
+
+.chest-strip {
+  width: 100%;
+  box-sizing: border-box;
+  white-space: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 20rpx 16rpx;
+}
+
+.chest-chip {
+  display: inline-block;
+  width: 148rpx;
+  vertical-align: top;
+  text-align: center;
+  background: var(--tint);
+  border-radius: 18rpx;
+  padding: 14rpx 8rpx;
+  margin-right: 12rpx;
+  box-sizing: border-box;
+}
+
+.chest-chip.opened {
+  opacity: 0.5;
+}
+
+.chest-chip.locked .chest-chip-icon {
+  opacity: 0.6;
+}
+
+.chest-chip.ready {
+  background: linear-gradient(135deg, #fff3bf, #ffe066);
+  animation: chestPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes chestPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.chest-chip-icon-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.chest-chip-icon {
+  font-size: 44rpx;
+  line-height: 1.2;
+}
+
+.chest-lock-badge,
+.chest-done-badge {
+  position: absolute;
+  right: -14rpx;
+  bottom: -4rpx;
+  font-size: 20rpx;
+  line-height: 1;
+  background: #fff;
+  border-radius: 50%;
+  padding: 2rpx;
+}
+
+.chest-done-badge {
+  right: -10rpx;
+  color: #2e9b6f;
+  font-weight: 700;
+}
+
+.chest-chip-title {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: #2f3542;
+  margin-top: 6rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chest-chip-sub {
+  font-size: 18rpx;
+  color: #a0a4ab;
+  margin-top: 4rpx;
+}
+
+.chest-chip.ready .chest-chip-sub {
+  color: #e8590c;
+  font-weight: 700;
+}
+
+.badge-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 24rpx 0;
+  border-top: 1rpx solid #f2f3f5;
+}
+
+.badge-strip-label {
+  font-size: 22rpx;
+  color: #747d8c;
+  font-weight: 700;
+}
+
+.badge-strip-action {
+  font-size: 21rpx;
+  color: var(--primary-dark);
+}
+
+.badge-strip {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 8rpx 0;
+}
+
+.badge-chip {
+  width: 16.66%;
+  text-align: center;
+}
+
+.badge-chip.locked {
+  opacity: 0.35;
+}
+
+.badge-chip-icon {
+  font-size: 40rpx;
+  line-height: 1.2;
+}
+
+.badge-chip-icon.effect-float,
+.showcase-icon.effect-float,
+.badge-icon.effect-float {
+  animation: badgeFloat 2.2s ease-in-out infinite;
+  text-shadow: 0 0 12rpx rgba(255, 196, 40, 0.85);
+}
+
+.badge-chip-icon.effect-launch,
+.showcase-icon.effect-launch,
+.badge-icon.effect-launch {
+  animation: badgeLaunch 3s ease-in-out infinite;
+  text-shadow: 0 0 14rpx rgba(255, 120, 60, 0.9);
+}
+
+.badge-chip-icon.effect-burst,
+.showcase-icon.effect-burst,
+.badge-icon.effect-burst {
+  animation: badgeBurst 2s ease-in-out infinite;
+  text-shadow: 0 0 16rpx rgba(255, 196, 40, 0.95);
+}
+
+.badge-chip-icon.effect-spin,
+.showcase-icon.effect-spin,
+.badge-icon.effect-spin {
+  animation: badgeSpin 4s ease-in-out infinite;
+  text-shadow: 0 0 14rpx rgba(255, 215, 80, 0.9);
+}
+
+.badge-chip-icon.effect-sway,
+.showcase-icon.effect-sway,
+.badge-icon.effect-sway {
+  animation: badgeSway 2.6s ease-in-out infinite;
+  text-shadow: 0 0 10rpx rgba(120, 220, 140, 0.8);
+}
+
+.badge-chip-icon.effect-pulse,
+.showcase-icon.effect-pulse,
+.badge-icon.effect-pulse {
+  animation: badgePulse 2.4s ease-in-out infinite;
+  text-shadow: 0 0 14rpx rgba(255, 196, 40, 0.9);
+}
+
+.badge-chip-icon.effect-sparkle,
+.showcase-icon.effect-sparkle,
+.badge-icon.effect-sparkle {
+  animation: badgeSparkle 1.8s ease-in-out infinite;
+  text-shadow: 0 0 16rpx rgba(255, 215, 80, 0.95);
+}
+
+.badge-chip-icon.effect-bounce,
+.showcase-icon.effect-bounce,
+.badge-icon.effect-bounce {
+  animation: badgeBounce 2.2s ease-in-out infinite;
+  text-shadow: 0 0 12rpx rgba(255, 180, 60, 0.85);
+}
+
+.badge-chip:nth-child(2n) .badge-chip-icon,
+.badge-item:nth-child(2n) .badge-icon,
+.showcase-item:nth-child(2n) .showcase-icon {
+  animation-delay: 0.45s;
+}
+
+.badge-chip:nth-child(3n) .badge-chip-icon,
+.badge-item:nth-child(3n) .badge-icon,
+.showcase-item:nth-child(3n) .showcase-icon {
+  animation-delay: 0.9s;
+}
+
+.badge-chip:nth-child(4n) .badge-chip-icon,
+.badge-item:nth-child(4n) .badge-icon,
+.showcase-item:nth-child(4n) .showcase-icon {
+  animation-delay: 1.3s;
+}
+
+@keyframes badgeFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-6rpx) scale(1.1); }
+}
+
+@keyframes badgeLaunch {
+  0% { transform: translateY(8rpx) scale(0.8) rotate(0deg); opacity: 0.5; }
+  15% { opacity: 1; }
+  60% { transform: translateY(-18rpx) scale(1.15) rotate(-10deg); opacity: 1; }
+  78% { transform: translateY(-26rpx) scale(1.25) rotate(10deg); opacity: 0.15; }
+  100% { transform: translateY(8rpx) scale(0.8) rotate(0deg); opacity: 0.5; }
+}
+
+@keyframes badgeBurst {
+  0% { transform: scale(0.72) rotate(0deg); opacity: 0.6; }
+  22% { transform: scale(1.45) rotate(-14deg); opacity: 1; }
+  42% { transform: scale(1.02) rotate(12deg); opacity: 1; }
+  62% { transform: scale(1.28) rotate(-6deg); opacity: 1; }
+  100% { transform: scale(0.72) rotate(0deg); opacity: 0.6; }
+}
+
+@keyframes badgeSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.14); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes badgeSway {
+  0%, 100% { transform: rotate(-12deg) translateY(0); }
+  50% { transform: rotate(12deg) translateY(-4rpx); }
+}
+
+@keyframes badgePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+@keyframes badgeSparkle {
+  0%, 100% { transform: scale(0.92); opacity: 0.75; }
+  50% { transform: scale(1.22); opacity: 1; }
+}
+
+@keyframes badgeBounce {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  30% { transform: translateY(-12rpx) scale(0.94, 1.08); }
+  55% { transform: translateY(0) scale(1.08, 0.92); }
+  78% { transform: translateY(-5rpx) scale(1, 1); }
+}
+
+.showcase-grid {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 12rpx 8rpx;
+}
+
+.showcase-item {
+  width: 25%;
+  text-align: center;
+  padding: 16rpx 6rpx;
+  box-sizing: border-box;
+  border: 3rpx solid transparent;
+  border-radius: 18rpx;
+}
+
+.showcase-item.active {
+  border-color: var(--primary);
+  background: var(--soft);
+}
+
+.showcase-icon {
+  font-size: 48rpx;
+  line-height: 1.2;
+}
+
+.showcase-item.unlocked .showcase-icon {
+  text-shadow: 0 0 10rpx rgba(255, 196, 40, 0.75);
+}
+
+.showcase-name {
+  font-size: 20rpx;
+  color: #2f3542;
+  margin-top: 6rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.showcase-mark {
+  font-size: 18rpx;
+  color: var(--primary-dark);
+  margin-top: 4rpx;
+  min-height: 24rpx;
+}
+
+.badge-chip-name {
+  font-size: 17rpx;
+  color: #747d8c;
+  margin-top: 4rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .badge-grid {

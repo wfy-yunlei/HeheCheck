@@ -21,6 +21,12 @@ function getHomeNotice() {
   return '⏰ 今日还有 ' + pending + ' 项任务未完成，快来打卡吧～'
 }
 
+function isHomePage() {
+  const pages = typeof getCurrentPages === 'function' ? getCurrentPages() : []
+  const current = pages.length ? pages[pages.length - 1] : null
+  return !!(current && current.route === 'pages/index/index')
+}
+
 function checkAndNotify() {
   const r = store.getReminder()
   if (!r.enabled) return
@@ -38,10 +44,12 @@ function checkAndNotify() {
   store.saveReminder(r)
 
   const content = '今日还有 ' + pending + ' 项任务未完成，快来打卡吧～'
-  if (typeof plus !== 'undefined' && plus.push && plus.push.createMessage) {
-    try {
-      plus.push.createMessage(content, '', { title: '赫赫打卡提醒' })
-    } catch (e) {}
+  // 不使用 plus.push.createMessage：打包未勾选 Push 模块时 5+ Runtime 会弹出
+  // "打包时未添加push模块" 原生提示框，而本地提醒无需引入三方推送 SDK
+  if (isHomePage()) {
+    uni.$emit('reminderTriggered')
+  } else {
+    uni.showToast({ title: content, icon: 'none', duration: 3000 })
   }
 }
 
