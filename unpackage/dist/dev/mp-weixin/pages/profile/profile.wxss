@@ -1,0 +1,214 @@
+
+.profile-hero.data-v-60cb334c {
+  text-align: center;
+  padding: 36rpx 32rpx 40rpx;
+  position: relative;
+}
+.avatar.data-v-60cb334c {
+  font-size: 80rpx;
+  line-height: 1;
+}
+.avatar-img.data-v-60cb334c {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  display: block;
+  margin: 0 auto;
+  background: var(--soft);
+}
+.avatar-custom.data-v-60cb334c {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+.avatar-custom-img.data-v-60cb334c,
+.avatar-custom-emoji.data-v-60cb334c {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  background: var(--tint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 52rpx;
+  flex-shrink: 0;
+}
+.avatar-custom-actions.data-v-60cb334c {
+  margin-left: 20rpx;
+  display: flex;
+  flex-direction: column;
+}
+.avatar-upload-btn.data-v-60cb334c,
+.avatar-clear-btn.data-v-60cb334c {
+  font-size: 24rpx;
+  color: var(--primary-dark);
+  font-weight: 600;
+  padding: 8rpx 0;
+}
+.avatar-clear-btn.data-v-60cb334c {
+  color: #a0a4ab;
+  font-weight: 400;
+  font-size: 22rpx;
+}
+.nickname.data-v-60cb334c {
+  font-size: 34rpx;
+  font-weight: 700;
+  margin-top: 12rpx;
+}
+.signature.data-v-60cb334c {
+  margin-top: 8rpx;
+  max-width: 90%;
+  margin-left: auto;
+  margin-right: auto;
+  word-break: break-all;
+}
+.edit-hint.data-v-60cb334c {
+  font-size: 20rpx;
+  opacity: 0.75;
+  margin-top: 16rpx;
+}
+.stat-grid.data-v-60cb334c {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: -8rpx;
+  padding: 28rpx 0;
+}
+.stat-item.data-v-60cb334c {
+  width: 25%;
+  text-align: center;
+  border-right: 1rpx solid #f2f3f5;
+  box-sizing: border-box;
+}
+.stat-item.data-v-60cb334c:last-child {
+  border-right: none;
+}
+.stat-num.data-v-60cb334c {
+  font-size: 42rpx;
+  font-weight: 800;
+  color: var(--primary-dark);
+  line-height: 1.1;
+}
+.stat-label.data-v-60cb334c {
+  font-size: 22rpx;
+  color: #a0a4ab;
+  margin-top: 10rpx;
+}
+.theme-list.data-v-60cb334c {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 16rpx;
+}
+.theme-item.data-v-60cb334c {
+  width: 20%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16rpx 4rpx;
+  box-sizing: border-box;
+  border-radius: 16rpx;
+  position: relative;
+}
+.theme-item.active.data-v-60cb334c {
+  background: var(--tint);
+}
+.theme-dot.data-v-60cb334c {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.12);
+}
+.theme-name.data-v-60cb334c {
+  font-size: 22rpx;
+  color: #747d8c;
+  margin-top: 10rpx;
+}
+.theme-item.active .theme-name.data-v-60cb334c {
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+.theme-check.data-v-60cb334c {
+  position: absolute;
+  top: 8rpx;
+  right: 14rpx;
+  font-size: 22rpx;
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+.chart-card.data-v-60cb334c {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  padding: 24rpx 12rpx 20rpx;
+}
+.chart-col.data-v-60cb334c {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+.chart-value.data-v-60cb334c {
+  font-size: 22rpx;
+  color: var(--primary-dark);
+  font-weight: 700;
+  height: 32rpx;
+}
+.chart-bar-wrap.data-v-60cb334c {
+  height: 180rpx;
+  display: flex;
+  align-items: flex-end;
+}
+.chart-bar.data-v-60cb334c {
+  width: 40rpx;
+  background: linear-gradient(180deg, var(--grad-start), var(--grad-end));
+  border-radius: 12rpx 12rpx 0 0;
+  min-height: 6rpx;
+}
+.chart-label.data-v-60cb334c {
+  font-size: 20rpx;
+  color: #a0a4ab;
+  margin-top: 12rpx;
+}
+.record-list.data-v-60cb334c {
+  padding: 8rpx 24rpx;
+}
+.record-item.data-v-60cb334c {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f4f4f6;
+}
+.record-item.data-v-60cb334c:last-child {
+  border-bottom: none;
+}
+.record-icon.data-v-60cb334c {
+  font-size: 36rpx;
+}
+.record-main.data-v-60cb334c {
+  flex: 1;
+  margin-left: 16rpx;
+}
+.record-title.data-v-60cb334c {
+  font-size: 27rpx;
+}
+.record-time.data-v-60cb334c {
+  font-size: 22rpx;
+  color: #b8bcc4;
+  margin-top: 6rpx;
+}
+.record-stars.data-v-60cb334c {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #2e9b6f;
+}
+.record-stars.minus.data-v-60cb334c {
+  color: #e05a5a;
+}
+.footer-tip.data-v-60cb334c {
+  text-align: center;
+  font-size: 28rpx;
+  color: #747d8c;
+  font-weight: 500;
+  line-height: 1.5;
+  margin-top: 40rpx;
+}
+

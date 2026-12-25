@@ -1,0 +1,50 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": { "navigationBarTitleText": "赫赫打卡" }
+    },
+    {
+      "path": "pages/tasks/tasks",
+      "style": { "navigationBarTitleText": "任务管理" }
+    },
+    {
+      "path": "pages/rewards/rewards",
+      "style": { "navigationBarTitleText": "奖励商城" }
+    },
+    {
+      "path": "pages/profile/profile",
+      "style": { "navigationBarTitleText": "我的" }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "赫赫打卡",
+    "navigationBarBackgroundColor": "#FF9F43",
+    "backgroundColor": "#FFF8F0"
+  },
+  "tabBar": {
+    "color": "#A0A4AB",
+    "selectedColor": "#FF7F11",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "fontSize": "15px",
+    "height": "56px",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/tasks/tasks", "text": "任务" },
+      { "pagePath": "pages/rewards/rewards", "text": "奖励" },
+      { "pagePath": "pages/profile/profile", "text": "我的" }
+    ]
+  },
+	"condition" : { //模式配置，仅开发期间生效
+		"current": 0, //当前激活的模式(list 的索引项)
+		"list": [
+			{
+				"name": "", //模式名称
+				"path": "", //启动页面，必选
+				"query": "" //启动参数，在页面的onLoad函数里面得到
+			}
+		]
+	}
+}

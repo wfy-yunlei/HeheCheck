@@ -1,0 +1,43 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/tasks/tasks",
+    "pages/rewards/rewards",
+    "pages/profile/profile"
+  ],
+  "subPackages": [],
+  "window": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "赫赫打卡",
+    "navigationBarBackgroundColor": "#FF9F43",
+    "backgroundColor": "#FFF8F0"
+  },
+  "tabBar": {
+    "color": "#A0A4AB",
+    "selectedColor": "#FF7F11",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "fontSize": "15px",
+    "height": "56px",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/tasks/tasks",
+        "text": "任务"
+      },
+      {
+        "pagePath": "pages/rewards/rewards",
+        "text": "奖励"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
+  },
+  "permission": {},
+  "usingComponents": {}
+}

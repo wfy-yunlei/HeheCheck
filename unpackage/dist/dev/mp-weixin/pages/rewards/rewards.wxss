@@ -1,0 +1,131 @@
+
+.hero.small.data-v-441c2960 {
+  padding: 28rpx 32rpx;
+}
+.star-summary.data-v-441c2960 {
+  display: flex;
+  align-items: center;
+}
+.summary-icon.data-v-441c2960 {
+  font-size: 60rpx;
+}
+.summary-text.data-v-441c2960 {
+  margin-left: 16rpx;
+  flex: 1;
+}
+.summary-label.data-v-441c2960 {
+  font-size: 24rpx;
+  opacity: 0.9;
+}
+.summary-num.data-v-441c2960 {
+  font-size: 52rpx;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.summary-hint.data-v-441c2960 {
+  font-size: 24rpx;
+  opacity: 0.9;
+}
+.reward-head.data-v-441c2960 {
+  margin-top: 32rpx;
+}
+.add-btn.data-v-441c2960 {
+  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  color: #fff;
+  font-size: 24rpx;
+  font-weight: 600;
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+}
+.reward-grid.data-v-441c2960 {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -10rpx;
+}
+.reward-card.data-v-441c2960 {
+  width: calc(50% - 20rpx);
+  margin: 0 10rpx 20rpx;
+  padding: 28rpx 20rpx 20rpx;
+  box-sizing: border-box;
+  text-align: center;
+  position: relative;
+}
+.reward-icon.data-v-441c2960 {
+  font-size: 72rpx;
+  line-height: 1.2;
+}
+.reward-name.data-v-441c2960 {
+  font-size: 27rpx;
+  font-weight: 600;
+  margin-top: 12rpx;
+  height: 76rpx;
+  overflow: hidden;
+}
+.reward-cost.data-v-441c2960 {
+  font-size: 26rpx;
+  color: var(--primary);
+  font-weight: 700;
+  margin: 8rpx 0 18rpx;
+}
+.redeem-btn.data-v-441c2960 {
+  height: 64rpx;
+  line-height: 64rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+.redeem-btn.disabled.data-v-441c2960 {
+  background: #f1f2f6;
+  color: #b8bcc4;
+}
+.reward-edit.data-v-441c2960 {
+  font-size: 26rpx;
+  color: var(--primary-dark);
+  font-weight: 600;
+  margin-top: 14rpx;
+  padding: 6rpx 20rpx;
+}
+.record-list.data-v-441c2960 {
+  padding: 8rpx 24rpx;
+}
+.record-item.data-v-441c2960 {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f4f4f6;
+}
+.record-item.data-v-441c2960:last-child {
+  border-bottom: none;
+}
+.record-icon.data-v-441c2960 {
+  font-size: 36rpx;
+}
+.record-main.data-v-441c2960 {
+  flex: 1;
+  margin-left: 16rpx;
+}
+.record-title.data-v-441c2960 {
+  font-size: 27rpx;
+}
+.record-time.data-v-441c2960 {
+  font-size: 22rpx;
+  color: #b8bcc4;
+  margin-top: 6rpx;
+}
+.record-cost.data-v-441c2960 {
+  font-size: 26rpx;
+  color: #e05a5a;
+  font-weight: 600;
+}
+.delete-link.data-v-441c2960 {
+  flex-shrink: 0;
+  text-align: center;
+  color: #e05a5a;
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-top: 28rpx;
+  padding: 8rpx 0;
+}
+
