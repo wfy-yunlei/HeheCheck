@@ -12,31 +12,83 @@ const THEME_KEY = 'starcheck_theme'
 const PARENT_KEY = 'starcheck_parent'
 const REMINDER_KEY = 'starcheck_reminder'
 const BADGE_REWARD_KEY = 'starcheck_badgerewards'
+const BADGE_REWARD_NOTICE_KEY = 'starcheck_badgereward_notice'
+const CHEST_KEY = 'starcheck_chests'
+const BADGE_SHOWCASE_KEY = 'starcheck_badgeshowcase'
+const BADGE_SHOWCASE_MAX = 6
+
+// 成就宝箱：按已解锁成就数量解锁，每档只能开启一次（单档最多 15 颗星）
+const CHEST_DEFS = [
+  { id: 'chest1', name: '小木箱', desc: '解锁 2 枚成就', required: 2, stars: 2, icon: '🧰' },
+  { id: 'chest2', name: '星光宝箱', desc: '解锁 4 枚成就', required: 4, stars: 3, icon: '🎁' },
+  { id: 'chest3', name: '糖果宝箱', desc: '解锁 6 枚成就', required: 6, stars: 4, icon: '🍬' },
+  { id: 'chest4', name: '玩具宝箱', desc: '解锁 8 枚成就', required: 8, stars: 5, icon: '🧸' },
+  { id: 'chest5', name: '彩虹宝箱', desc: '解锁 11 枚成就', required: 11, stars: 6, icon: '🌈' },
+  { id: 'chest6', name: '白银宝箱', desc: '解锁 14 枚成就', required: 14, stars: 7, icon: '🥈' },
+  { id: 'chest7', name: '宝石宝箱', desc: '解锁 18 枚成就', required: 18, stars: 8, icon: '💠' },
+  { id: 'chest8', name: '水晶宝箱', desc: '解锁 22 枚成就', required: 22, stars: 10, icon: '💎' },
+  { id: 'chest9', name: '魔法宝箱', desc: '解锁 26 枚成就', required: 26, stars: 11, icon: '🪄' },
+  { id: 'chest10', name: '黄金宝箱', desc: '解锁 30 枚成就', required: 30, stars: 12, icon: '🏆' },
+  { id: 'chest11', name: '钻石宝箱', desc: '解锁 34 枚成就', required: 34, stars: 14, icon: '💫' },
+  { id: 'chest12', name: '皇冠宝箱', desc: '解锁 38 枚成就', required: 38, stars: 15, icon: '👑' },
+]
 
 // 成就难度对应的星星奖励（1～5 颗，越多越难）
 const BADGE_REWARD_MIN = 1
 const BADGE_REWARD_MAX = 5
 
 const BADGE_DEFS = [
-  { id: 'streak3', icon: '🌱', name: '小树苗', desc: '连续打卡 3 天', days: 3, reward: 1, category: '坚持' },
+  // 坚持：从连续 1 天开始，密集里程碑带来及时鼓励
+  { id: 'streak1', icon: '✨', name: '打卡启程', desc: '连续打卡 1 天', days: 1, reward: 1, category: '坚持' },
+  { id: 'streak2', icon: '🌱', name: '小小嫩芽', desc: '连续打卡 2 天', days: 2, reward: 1, category: '坚持' },
+  { id: 'streak3', icon: '🌿', name: '小树苗', desc: '连续打卡 3 天', days: 3, reward: 1, category: '坚持' },
+  { id: 'streak5', icon: '🍀', name: '幸运草', desc: '连续打卡 5 天', days: 5, reward: 1, category: '坚持' },
   { id: 'streak7', icon: '⭐', name: '星星新星', desc: '连续打卡 7 天', days: 7, reward: 2, category: '坚持' },
+  { id: 'streak10', icon: '🌟', name: '十天小冠军', desc: '连续打卡 10 天', days: 10, reward: 2, category: '坚持' },
+  { id: 'streak14', icon: '🎯', name: '两周坚持', desc: '连续打卡 14 天', days: 14, reward: 3, category: '坚持' },
   { id: 'streak21', icon: '🏅', name: '坚持达人', desc: '连续打卡 21 天', days: 21, reward: 3, category: '坚持' },
   { id: 'streak30', icon: '👑', name: '打卡王者', desc: '连续打卡 30 天', days: 30, reward: 3, category: '坚持' },
   { id: 'streak60', icon: '💎', name: '闪耀恒心', desc: '连续打卡 60 天', days: 60, reward: 4, category: '坚持' },
   { id: 'streak100', icon: '🚀', name: '百日之星', desc: '连续打卡 100 天', days: 100, reward: 5, category: '坚持' },
+  { id: 'streak180', icon: '🌌', name: '星河守望', desc: '连续打卡 180 天', days: 180, reward: 5, category: '坚持' },
+
+  // 全勤
   { id: 'full1', icon: '🎉', name: '全勤初体验', desc: '完成 1 次今日全勤', full: 1, reward: 1, category: '全勤' },
+  { id: 'full3', icon: '🎈', name: '全勤小先锋', desc: '完成 3 次今日全勤', full: 3, reward: 1, category: '全勤' },
+  { id: 'full5', icon: '🎀', name: '全勤小标兵', desc: '完成 5 次今日全勤', full: 5, reward: 2, category: '全勤' },
   { id: 'full10', icon: '🏆', name: '全勤小能手', desc: '完成 10 次今日全勤', full: 10, reward: 2, category: '全勤' },
+  { id: 'full20', icon: '🥇', name: '全勤之星', desc: '完成 20 次今日全勤', full: 20, reward: 3, category: '全勤' },
   { id: 'full30', icon: '🎖️', name: '全勤模范生', desc: '完成 30 次今日全勤', full: 30, reward: 4, category: '全勤' },
+  { id: 'full50', icon: '💫', name: '全勤榜样', desc: '完成 50 次今日全勤', full: 50, reward: 5, category: '全勤' },
+  { id: 'full100', icon: '👑', name: '全勤传奇', desc: '完成 100 次今日全勤', full: 100, reward: 5, category: '全勤' },
+
+  // 积累：星星总数
+  { id: 'stars10', icon: '⭐', name: '初获星星', desc: '累计获得 10 颗星', totalStars: 10, reward: 1, category: '积累' },
   { id: 'stars50', icon: '🌟', name: '小小收藏家', desc: '累计获得 50 颗星', totalStars: 50, reward: 1, category: '积累' },
+  { id: 'stars100', icon: '💰', name: '星星小富翁', desc: '累计获得 100 颗星', totalStars: 100, reward: 1, category: '积累' },
   { id: 'stars200', icon: '✨', name: '星星储蓄罐', desc: '累计获得 200 颗星', totalStars: 200, reward: 2, category: '积累' },
   { id: 'stars500', icon: '🌈', name: '星光满满', desc: '累计获得 500 颗星', totalStars: 500, reward: 3, category: '积累' },
   { id: 'stars1000', icon: '🏰', name: '星星城堡', desc: '累计获得 1000 颗星', totalStars: 1000, reward: 5, category: '积累' },
+  { id: 'stars2000', icon: '🌠', name: '银河宝藏', desc: '累计获得 2000 颗星', totalStars: 2000, reward: 5, category: '积累' },
+
+  // 积累：累计打卡天数
+  { id: 'days1', icon: '🚩', name: '启程之日', desc: '累计打卡 1 天', checkinDays: 1, reward: 1, category: '积累' },
+  { id: 'days3', icon: '📌', name: '稳步前行', desc: '累计打卡 3 天', checkinDays: 3, reward: 1, category: '积累' },
   { id: 'days7', icon: '📅', name: '一周相伴', desc: '累计打卡 7 天', checkinDays: 7, reward: 1, category: '积累' },
-  { id: 'days30', icon: '🗓️', name: '月度伙伴', desc: '累计打卡 30 天', checkinDays: 30, reward: 2, category: '积累' },
+  { id: 'days15', icon: '🗓️', name: '半月同行', desc: '累计打卡 15 天', checkinDays: 15, reward: 2, category: '积累' },
+  { id: 'days30', icon: '📆', name: '月度伙伴', desc: '累计打卡 30 天', checkinDays: 30, reward: 2, category: '积累' },
+  { id: 'days60', icon: '🧭', name: '两月坚持', desc: '累计打卡 60 天', checkinDays: 60, reward: 3, category: '积累' },
   { id: 'days100', icon: '🌍', name: '百日旅程', desc: '累计打卡 100 天', checkinDays: 100, reward: 4, category: '积累' },
+  { id: 'days200', icon: '🪐', name: '星途漫游', desc: '累计打卡 200 天', checkinDays: 200, reward: 5, category: '积累' },
+
+  // 兑换
   { id: 'redeem1', icon: '🎁', name: '第一次兑换', desc: '兑换 1 次奖励', redeem: 1, reward: 1, category: '兑换' },
+  { id: 'redeem3', icon: '🧸', name: '小小兑换家', desc: '兑换 3 次奖励', redeem: 3, reward: 1, category: '兑换' },
+  { id: 'redeem5', icon: '🍬', name: '奖励收藏家', desc: '兑换 5 次奖励', redeem: 5, reward: 2, category: '兑换' },
   { id: 'redeem10', icon: '🛍️', name: '奖励达人', desc: '兑换 10 次奖励', redeem: 10, reward: 2, category: '兑换' },
+  { id: 'redeem20', icon: '🛒', name: '兑换能手', desc: '兑换 20 次奖励', redeem: 20, reward: 3, category: '兑换' },
   { id: 'redeem30', icon: '🎊', name: '兑换大师', desc: '兑换 30 次奖励', redeem: 30, reward: 3, category: '兑换' },
+  { id: 'redeem50', icon: '💎', name: '兑换之王', desc: '兑换 50 次奖励', redeem: 50, reward: 5, category: '兑换' },
 ]
 
 const BADGE_CATEGORIES = ['坚持', '全勤', '积累', '兑换']
@@ -48,7 +100,7 @@ const defaultReminder = {
 
 const BACKUP_KEYS = [
   TASK_KEY, REWARD_KEY, STAR_KEY, RECORD_KEY,
-  STAT_KEY, TASKSTAT_KEY, PROFILE_KEY, THEME_KEY, PARENT_KEY, REMINDER_KEY, BADGE_REWARD_KEY
+  STAT_KEY, TASKSTAT_KEY, PROFILE_KEY, THEME_KEY, PARENT_KEY, REMINDER_KEY, BADGE_REWARD_KEY, CHEST_KEY, BADGE_SHOWCASE_KEY
 ]
 
 const defaultProfile = {
@@ -115,6 +167,8 @@ function init() {
     write(PROFILE_KEY, defaultProfile)
     write(REMINDER_KEY, defaultReminder)
     write(BADGE_REWARD_KEY, {})
+    write(CHEST_KEY, {})
+    write(BADGE_SHOWCASE_KEY, [])
     write(INIT_KEY, true)
   }
 }
@@ -176,7 +230,7 @@ function getDailyStats(days) {
     if (!r || !r.ts) return
     const k = dateKey(new Date(r.ts))
     if (!map[k]) return
-    if (r.type === 'checkin' || r.type === 'bonus' || r.type === 'badge') {
+    if (r.type === 'checkin' || r.type === 'bonus' || r.type === 'badge' || r.type === 'chest') {
       map[k].earned += r.stars
       if (r.type === 'checkin') map[k].count += 1
     } else if (r.type === 'redeem') {
@@ -467,9 +521,10 @@ function makeupCheckIn(id, date) {
   if (taskStat[id].dates.indexOf(date) < 0) taskStat[id].dates.push(date)
   write(TASKSTAT_KEY, taskStat)
 
+  const fullBonus = grantFullBonusIfNeeded(date)
   const newBadges = diffNewBadges(beforeBadges)
   const badgeReward = grantBadgeRewards(newBadges)
-  return { ok: true, stars: target.stars, date: date, newBadges: newBadges, badgeStars: badgeReward.totalStars }
+  return { ok: true, stars: target.stars, date: date, fullBonus: fullBonus, newBadges: newBadges, badgeStars: badgeReward.totalStars }
 }
 
 function dayDiff(a, b) {
@@ -502,6 +557,10 @@ function fullDatesList() {
     if (r && r.type === 'bonus' && r.date && dates.indexOf(r.date) < 0) dates.push(r.date)
   })
   return dates
+}
+
+function getFullDays() {
+  return fullDatesList().length
 }
 
 function grantFullBonusIfNeeded(date) {
@@ -576,6 +635,34 @@ function getBadgeCategories() {
   return BADGE_CATEGORIES.slice()
 }
 
+function getBadgeShowcase() {
+  init()
+  const unlocked = {}
+  calcBadges().forEach(function (b) {
+    if (b.unlocked) unlocked[b.id] = true
+  })
+  const saved = read(BADGE_SHOWCASE_KEY, [])
+  if (!Array.isArray(saved)) return []
+  return saved.filter(function (id, index) {
+    return unlocked[id] && saved.indexOf(id) === index
+  }).slice(0, BADGE_SHOWCASE_MAX)
+}
+
+function saveBadgeShowcase(ids) {
+  if (!Array.isArray(ids)) {
+    write(BADGE_SHOWCASE_KEY, [])
+    return
+  }
+  const unlocked = {}
+  calcBadges().forEach(function (b) {
+    if (b.unlocked) unlocked[b.id] = true
+  })
+  const clean = ids.filter(function (id, index) {
+    return unlocked[id] && ids.indexOf(id) === index
+  }).slice(0, BADGE_SHOWCASE_MAX)
+  write(BADGE_SHOWCASE_KEY, clean)
+}
+
 function diffNewBadges(before) {
   return calcBadges().filter(function (b) {
     if (!b.unlocked) return false
@@ -608,6 +695,74 @@ function grantBadgeRewards(badges) {
     write(STAT_KEY, stat)
   }
   return { totalStars: totalStars, granted: granted }
+}
+
+// 升级后一次性补发历史已解锁成就的星星奖励
+function grantPendingBadgeRewards() {
+  init()
+  const pending = calcBadges().filter(function (b) {
+    return b.unlocked && !b.rewarded
+  })
+  const res = grantBadgeRewards(pending)
+  if (res.totalStars > 0) {
+    write(BADGE_REWARD_NOTICE_KEY, { count: res.granted.length, stars: res.totalStars })
+  }
+  return res
+}
+
+function consumeBadgeRewardNotice() {
+  const notice = read(BADGE_REWARD_NOTICE_KEY, null)
+  if (notice) write(BADGE_REWARD_NOTICE_KEY, '')
+  return notice
+}
+
+function getChests() {
+  init()
+  const unlockedBadges = calcBadges().filter(function (b) {
+    return b.unlocked
+  }).length
+  const opened = read(CHEST_KEY, {})
+  return {
+    unlockedBadges: unlockedBadges,
+    list: CHEST_DEFS.map(function (c) {
+      const record = opened[c.id]
+      const isOpened = !!(record && record.opened)
+      const unlocked = unlockedBadges >= c.required
+      return Object.assign({}, c, {
+        unlocked: unlocked,
+        opened: isOpened,
+        canOpen: unlocked && !isOpened,
+        progress: Math.min(c.required, unlockedBadges)
+      })
+    })
+  }
+}
+
+function openChest(id) {
+  init()
+  let target = null
+  for (let i = 0; i < CHEST_DEFS.length; i++) {
+    if (CHEST_DEFS[i].id === id) {
+      target = CHEST_DEFS[i]
+      break
+    }
+  }
+  if (!target) return { ok: false, msg: '宝箱不存在' }
+  const unlockedBadges = calcBadges().filter(function (b) {
+    return b.unlocked
+  }).length
+  if (unlockedBadges < target.required) return { ok: false, msg: '还需解锁更多成就' }
+
+  const opened = read(CHEST_KEY, {})
+  if (opened[id] && opened[id].opened) return { ok: false, msg: '这个宝箱已经开启过啦' }
+  opened[id] = { opened: true, ts: Date.now() }
+  write(CHEST_KEY, opened)
+  addStars(target.stars)
+  addRecord({ type: 'chest', refId: id, title: '开启宝箱「' + target.name + '」', stars: target.stars })
+  const stat = getStat()
+  stat.totalEarned = (stat.totalEarned || 0) + target.stars
+  write(STAT_KEY, stat)
+  return { ok: true, id: id, name: target.name, stars: target.stars }
 }
 
 function getReminder() {
@@ -719,6 +874,12 @@ function importData(input) {
   if (d[BADGE_REWARD_KEY] === undefined || d[BADGE_REWARD_KEY] === null) {
     write(BADGE_REWARD_KEY, {})
   }
+  if (d[CHEST_KEY] === undefined || d[CHEST_KEY] === null) {
+    write(CHEST_KEY, {})
+  }
+  if (d[BADGE_SHOWCASE_KEY] === undefined || d[BADGE_SHOWCASE_KEY] === null) {
+    write(BADGE_SHOWCASE_KEY, [])
+  }
   write(INIT_KEY, true)
   return { ok: true }
 }
@@ -726,6 +887,7 @@ function importData(input) {
 function resetAll(options) {
   write(INIT_KEY, false)
   init()
+  write(BADGE_REWARD_NOTICE_KEY, '')
   if (options && options.clearParent) clearParentPin()
 }
 
@@ -756,6 +918,13 @@ module.exports = {
   makeupCheckIn: makeupCheckIn,
   calcBadges: calcBadges,
   getBadgeCategories: getBadgeCategories,
+  getBadgeShowcase: getBadgeShowcase,
+  saveBadgeShowcase: saveBadgeShowcase,
+  getFullDays: getFullDays,
+  getChests: getChests,
+  openChest: openChest,
+  grantPendingBadgeRewards: grantPendingBadgeRewards,
+  consumeBadgeRewardNotice: consumeBadgeRewardNotice,
   getReminder: getReminder,
   saveReminder: saveReminder,
   getPendingTaskCount: getPendingTaskCount,

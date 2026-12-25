@@ -1,6 +1,7 @@
 <script>
 import theme from '@/utils/theme'
 import reminder from '@/utils/reminder'
+import store from '@/utils/store'
 
 function syncSystemTheme() {
   theme.applySystemTheme()
@@ -13,6 +14,7 @@ function syncSystemTheme() {
 export default {
   onLaunch() {
     syncSystemTheme()
+    store.grantPendingBadgeRewards()
     this._reminderTimer = setInterval(function () {
       reminder.checkAndNotify()
     }, 60000)
@@ -26,15 +28,23 @@ export default {
 
 <style>
 page {
-  --primary: #ff9f43;
-  --primary-dark: #ff7f11;
-  --grad-start: #ffb457;
-  --grad-end: #ff8f3c;
-  --bg: #fff8f0;
-  --soft: #fff0df;
+  --primary: #ff9a3c;
+  --primary-dark: #ef7414;
+  --grad-start: #ffc46b;
+  --grad-end: #ff7d45;
+  --accent: #ff6b6b;
+  --bg: #fff8f1;
+  --soft: #ffeedc;
   --tint: #fff7ee;
-  --icon-bg: #fff3e4;
+  --icon-bg: #fff2e2;
+  --glow: rgba(255, 190, 100, 0.45);
+  --hero-shadow: rgba(255, 130, 60, 0.32);
+  --card-shadow: rgba(190, 120, 50, 0.09);
+  --bg-glow: rgba(255, 195, 120, 0.22);
   background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 100% 0%, var(--bg-glow) 0%, rgba(255, 255, 255, 0) 46%),
+    radial-gradient(circle at 0% 100%, var(--soft) 0%, rgba(255, 255, 255, 0) 40%);
   font-size: 28rpx;
   color: #2f3542;
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -47,11 +57,17 @@ page {
 }
 
 .hero {
-  background: linear-gradient(135deg, var(--grad-start) 0%, var(--grad-end) 100%);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 34%),
+    radial-gradient(circle at 10% 100%, var(--glow) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(135deg, var(--grad-start) 0%, var(--grad-end) 100%);
   border-radius: 28rpx;
   padding: 36rpx 32rpx;
   color: #fff;
-  box-shadow: 0 12rpx 28rpx rgba(255, 143, 60, 0.24);
+  border: 1rpx solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 16rpx 36rpx var(--hero-shadow), inset 0 2rpx 0 rgba(255, 255, 255, 0.18);
 }
 
 .hero-title {
@@ -91,7 +107,8 @@ page {
 .card {
   background: #fff;
   border-radius: 24rpx;
-  box-shadow: 0 6rpx 20rpx rgba(120, 80, 30, 0.06);
+  border: 1rpx solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8rpx 26rpx var(--card-shadow);
 }
 
 .empty {
@@ -214,7 +231,7 @@ page {
 .btn-primary {
   background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
   color: #fff;
-  box-shadow: 0 8rpx 18rpx rgba(255, 143, 60, 0.24);
+  box-shadow: 0 10rpx 22rpx var(--hero-shadow), inset 0 2rpx 0 rgba(255, 255, 255, 0.35);
 }
 
 .btn-danger {
@@ -237,10 +254,17 @@ page {
 }
 
 .confirm-head {
-  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  background:
+    radial-gradient(circle at 82% 15%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 38%),
+    linear-gradient(135deg, var(--grad-start), var(--grad-end));
   padding: 36rpx 32rpx 32rpx;
   text-align: center;
   color: #fff;
+}
+
+/* 卡片内星星图标：保持内联基线对齐，仅用柔和轮廓投影提升浅色主题下的辨识度 */
+.star-glyph {
+  filter: drop-shadow(0 1rpx 2rpx rgba(130, 70, 0, 0.35));
 }
 
 .confirm-emoji {

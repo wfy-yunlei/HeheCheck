@@ -26,7 +26,7 @@
         </view>
         <view class="reward-icon">{{item.icon}}</view>
         <view class="reward-name">{{item.name}}</view>
-        <view class="reward-cost">⭐ {{item.cost}}</view>
+        <view class="reward-cost"><text class="star-glyph">⭐</text> {{item.cost}}</view>
         <view :class="['redeem-btn', item.canRedeem ? '' : 'disabled']" :data-id="item.id" @tap="onRedeem">
           {{item.canRedeem ? '立即兑换' : '星星不够'}}
         </view>
@@ -103,6 +103,7 @@
     </view>
   </view>
 
+  <notice-stack ref="notices" :themeStyle="themeStyle" />
   <fireworks ref="fireworks" />
   <parent-gate ref="gate" :visible="gateVisible" :themeStyle="themeStyle" @update:visible="onGateVisible" @changed="refresh" />
   </view>
@@ -114,9 +115,11 @@ import theme from '@/utils/theme'
 import themeMixin from '@/utils/theme-mixin'
 import ParentGate from '@/components/parent-gate/parent-gate.vue'
 import Fireworks from '@/components/fireworks/fireworks.vue'
+import NoticeStack from '@/components/notice-stack/notice-stack.vue'
+import sound from '@/utils/firework-sound'
 
 export default {
-  components: { ParentGate, Fireworks },
+  components: { ParentGate, Fireworks, NoticeStack },
   mixins: [themeMixin],
   data() {
     return {
@@ -280,14 +283,16 @@ export default {
     },
     onUndo(e) {
       const id = e.currentTarget.dataset.id
-      this.openConfirm({
-        title: '撤销兑换',
-        content: '撤销后将返还本次扣除的星星，确定吗？',
-        confirmText: '撤销'
-      }, () => {
-        const res = store.undoRecord(id)
-        uni.showToast({ title: res.ok ? '已撤销，星星已返还' : res.msg, icon: 'none' })
-        this.refresh()
+      this.$refs.gate.request(() => {
+        this.openConfirm({
+          title: '撤销兑换',
+          content: '撤销后将返还本次扣除的星星，确定吗？',
+          confirmText: '撤销'
+        }, () => {
+          const res = store.undoRecord(id)
+          uni.showToast({ title: res.ok ? '已撤销，星星已返还' : res.msg, icon: 'none' })
+          this.refresh()
+        })
       })
     },
     onRedeem(e) {
@@ -310,13 +315,29 @@ export default {
         content: '确定要用 ' + target.cost + ' ⭐ 兑换「' + target.name + '」吗？',
         confirmText: '兑换'
       }, () => {
+        sound.unlock()
         const result = store.redeem(id)
         if (result.ok) {
           const badges = result.newBadges || []
           if (badges.length) {
             this.$refs.fireworks.play(badges.length + 1)
-            const names = badges.map(function (b) { return b.name + ' +' + b.reward + '⭐' }).join('、')
-            uni.showToast({ title: '🎊 解锁成就：' + names + '（+' + result.badgeStars + '⭐）', icon: 'none', duration: 2500 })
+            if (badges.length === 1) {
+              const b = badges[0]
+              this.$refs.notices.push({
+                icon: b.icon,
+                title: '🎊 解锁成就：' + b.name,
+                desc: b.desc + '　奖励 +' + (b.reward || result.badgeStars) + ' ⭐'
+              })
+            } else {
+              const names = badges.slice(0, 3).map(function (b) {
+                return b.name
+              }).join('、')
+              this.$refs.notices.push({
+                icon: '🎉',
+                title: '🎊 解锁 ' + badges.length + ' 枚新成就',
+                desc: names + (badges.length > 3 ? ' 等' : '') + '　奖励 +' + result.badgeStars + ' ⭐'
+              })
+            }
           } else {
             uni.showToast({ title: '🎉 兑换成功', icon: 'none', duration: 1800 })
           }
@@ -341,7 +362,12 @@ export default {
 }
 
 .summary-icon {
-  font-size: 60rpx;
+  width: 96rpx;
+  height: 96rpx;
+  line-height: 96rpx;
+  font-size: 64rpx;
+  text-align: center;
+  filter: drop-shadow(0 3rpx 6rpx rgba(110, 55, 0, 0.35));
 }
 
 .summary-text {

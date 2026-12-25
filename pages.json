@@ -20,8 +20,8 @@
   "globalStyle": {
     "navigationBarTextStyle": "white",
     "navigationBarTitleText": "赫赫打卡",
-    "navigationBarBackgroundColor": "#FF9F43",
-    "backgroundColor": "#FFF8F0"
+    "navigationBarBackgroundColor": "#FF9A3C",
+    "backgroundColor": "#FFF8F1"
   },
   "tabBar": {
     "color": "#A0A4AB",
